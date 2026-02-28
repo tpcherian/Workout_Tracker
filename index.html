@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workout Tracker</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lucide-static@0.16.29/font/lucide.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        /* Updated to professional indigo/slate color scheme */
+        :root[data-theme="light"] {
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --surface-elevated: #f1f5f9;
+            --border: #e2e8f0;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --primary-light: #eef2ff;
+            --text: #0f172a;
+            --text-muted: #475569;
+            --text-subtle: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+        
+        :root[data-theme="dark"] {
+            --background: #0f172a;
+            --surface: #1e293b;
+            --surface-elevated: #334155;
+            --border: #334155;
+            --primary: #818cf8;
+            --primary-hover: #6366f1;
+            --primary-light: #312e81;
+            --text: #f1f5f9;
+            --text-muted: #cbd5e1;
+            --text-subtle: #94a3b8;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+        
+        :root {
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --surface-elevated: #f1f5f9;
+            --border: #e2e8f0;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --primary-light: #eef2ff;
+            --text: #0f172a;
+            --text-muted: #475569;
+            --text-subtle: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        /* Simplified header with small theme toggle */
+        .header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 1.25rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+        
+        /* Made theme toggle more compact */
+        .theme-toggle {
+            background: transparent;
+            border: none;
+            padding: 0.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            color: var(--text-muted);
+            border-radius: 0.375rem;
+        }
+        
+        .theme-toggle:hover {
+            background: var(--surface-elevated);
+            color: var(--text);
+        }
+        
+        .theme-toggle i {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1.5rem 1.25rem;
+        }
+        
+        /* Changed to floating navigation with scroll-to functionality */
+        .nav-buttons {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            position: sticky;
+            top: 70px;
+            background: var(--background);
+            padding: 1rem 0;
+            z-index: 50;
+        }
+        
+        .nav-btn {
+            flex: 1;
+            min-width: 140px;
+            padding: 0.75rem 1rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+        
+        .nav-btn:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .nav-btn i {
+            width: 1rem;
+            height: 1rem;
+        }
+        
+        /* All sections now visible by default */
+        .section {
+            margin-bottom: 3rem;
+            scroll-margin-top: 140px;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .section-title i {
+            color: var(--primary);
+            width: 1.75rem;
+            height: 1.75rem;
+        }
+        
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        
+        .card-header {
+            font-size: 1.125rem;
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text);
+        }
+        
+        .card-header i {
+            color: var(--primary);
+        }
+        
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: var(--surface-elevated);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            font-size: 0.9375rem;
+            color: var(--text);
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        @media (max-width: 640px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-buttons {
+                gap: 0.5rem;
+            }
+            
+            .nav-btn {
+                min-width: 100px;
+                font-size: 0.8125rem;
+                padding: 0.625rem 0.75rem;
+            }
+        }
+        
+        button {
+            padding: 0.75rem 1.5rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            justify-content: center;
+            width: 100%;
+            font-family: inherit;
+        }
+        
+        button:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button.secondary {
+            background: var(--surface-elevated);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+        
+        button.secondary:hover {
+            background: var(--border);
+        }
+        
+        button.danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        button.danger:hover {
+            background: #dc2626;
+        }
+        
+        button i {
+            width: 1.125rem;
+            height: 1.125rem;
+        }
+        
+        .status {
+            padding: 0.875rem 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.625rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        
+        .status.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+        
+        .status.error {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+        
+        .status.info {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+        
+        .status i {
+            flex-shrink: 0;
+        }
+        
+        .session-block {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            border-left: 3px solid var(--primary);
+            transition: all 0.3s;
+        }
+        
+        .session-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+            gap: 1rem;
+        }
+        
+        .session-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+        
+        .session-date {
+            font-size: 0.8125rem;
+            color: var(--text-subtle);
+            margin-top: 0.25rem;
+        }
+        
+        .session-badge {
+            background: var(--primary-light);
+            padding: 0.375rem 0.75rem;
+            border-radius: 0.375rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--primary);
+            white-space: nowrap;
+        }
+        
+        .exercise-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            background: var(--surface-elevated);
+            border-radius: 0.5rem;
+            gap: 1rem;
+            transition: background-color 0.3s;
+        }
+        
+        .exercise-info {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .exercise-name {
+            font-weight: 600;
+            font-size: 0.9375rem;
+            color: var(--text);
+            margin-bottom: 0.25rem;
+        }
+        
+        .exercise-details {
+            font-size: 0.8125rem;
+            color: var(--text-subtle);
+        }
+        
+        .exercise-stats {
+            display: flex;
+            gap: 1rem;
+            flex-shrink: 0;
+        }
+        
+        @media (max-width: 480px) {
+            .exercise-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .exercise-stats {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+        
+        .stat {
+            text-align: right;
+        }
+        
+        .stat-value {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+        
+        .stat-label {
+            font-size: 0.6875rem;
+            color: var(--text-subtle);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1.5rem;
+            color: var(--text-muted);
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        .empty-state-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .empty-state-text {
+            font-size: 0.875rem;
+            color: var(--text-subtle);
+        }
+        
+        .session-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: var(--surface-elevated);
+            border-radius: 0.5rem;
+            margin-bottom: 0.75rem;
+            gap: 1rem;
+            transition: background-color 0.3s;
+        }
+        
+        .session-item-info {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .session-item-name {
+            font-weight: 600;
+            font-size: 0.9375rem;
+            margin-bottom: 0.25rem;
+            color: var(--text);
+        }
+        
+        .session-item-meta {
+            font-size: 0.8125rem;
+            color: var(--text-subtle);
+        }
+        
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 3rem;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Removed title, only theme toggle remains -->
+    <div class="header">
+        <div class="header-content">
+            <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+                <i data-lucide="sun" id="theme-icon"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Navigation buttons that scroll to sections -->
+        <div class="nav-buttons">
+            <a href="#log-section" class="nav-btn">
+                <i data-lucide="plus-circle"></i>
+                Log
+            </a>
+            <a href="#history-section" class="nav-btn">
+                <i data-lucide="history"></i>
+                History
+            </a>
+            <a href="#edit-section" class="nav-btn">
+                <i data-lucide="edit-3"></i>
+                Edit
+            </a>
+            <a href="#delete-section" class="nav-btn">
+                <i data-lucide="trash-2"></i>
+                Delete
+            </a>
+            <a href="#sessions-section" class="nav-btn">
+                <i data-lucide="folder"></i>
+                Sessions
+            </a>
+        </div>
+        
+        <!-- All sections now visible, can scroll through them -->
+        <!-- Log Exercise Section -->
+        <section id="log-section" class="section">
+            <h2 class="section-title">
+                <i data-lucide="activity"></i>
+                Log Exercise
+            </h2>
+            
+            <div class="card">
+                <div id="log-status"></div>
+                
+                <div id="session-info" class="status info" style="display:none;">
+                    <i data-lucide="info"></i>
+                    <div>
+                        <strong>Current Session:</strong> <span id="current-session-name"></span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Session</label>
+                    <select id="log-session-select" onchange="handleSessionChange()">
+                        <option value="current">Use Current Session</option>
+                        <option value="new">Create New Session</option>
+                    </select>
+                </div>
+                
+                <div id="new-session-form" class="form-group" style="display:none;">
+                    <label>New Session Name</label>
+                    <input type="text" id="new-session-name" placeholder="e.g., Upper Body, Track Practice">
+                </div>
+                
+                <div class="form-group">
+                    <label>Exercise Name</label>
+                    <input type="text" id="exercise-name" placeholder="e.g., Bench Press">
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Reps / Distance</label>
+                        <input type="number" id="exercise-reps" placeholder="10">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Weight / Time</label>
+                        <input type="number" step="0.1" id="exercise-weight" placeholder="135.5">
+                    </div>
+                </div>
+                
+                <button onclick="logExercise()">
+                    <i data-lucide="plus"></i>
+                    Log Exercise
+                </button>
+            </div>
+        </section>
+        
+        <!-- View History Section -->
+        <section id="history-section" class="section">
+            <h2 class="section-title">
+                <i data-lucide="bar-chart-3"></i>
+                Workout History
+            </h2>
+            
+            <div id="history-status"></div>
+            <div id="history-content"></div>
+        </section>
+        
+        <!-- Edit Section -->
+        <section id="edit-section" class="section">
+            <h2 class="section-title">
+                <i data-lucide="edit"></i>
+                Edit Entries
+            </h2>
+            
+            <div class="card">
+                <div id="edit-status"></div>
+                
+                <div class="form-group">
+                    <label>What would you like to edit?</label>
+                    <select id="edit-type" onchange="handleEditTypeChange()">
+                        <option value="">Select an option...</option>
+                        <option value="exercise-data">Exercise Data (Reps/Weight)</option>
+                        <option value="exercise-name">Exercise Name</option>
+                        <option value="session-name">Session Name</option>
+                    </select>
+                </div>
+                
+                <div id="edit-exercise-data-form" style="display:none;">
+                    <div class="form-group">
+                        <label>Select Exercise</label>
+                        <select id="edit-exercise-id"></select>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>New Reps</label>
+                            <input type="number" id="edit-reps">
+                        </div>
+                        <div class="form-group">
+                            <label>New Weight</label>
+                            <input type="number" step="0.1" id="edit-weight">
+                        </div>
+                    </div>
+                    <button onclick="updateExerciseData()">
+                        <i data-lucide="check"></i>
+                        Update Exercise
+                    </button>
+                </div>
+                
+                <div id="edit-exercise-name-form" style="display:none;">
+                    <div class="form-group">
+                        <label>Select Exercise</label>
+                        <select id="edit-exercise-name-id"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>New Exercise Name</label>
+                        <input type="text" id="edit-exercise-new-name">
+                    </div>
+                    <button onclick="updateExerciseName()">
+                        <i data-lucide="check"></i>
+                        Update Name
+                    </button>
+                </div>
+                
+                <div id="edit-session-name-form" style="display:none;">
+                    <div class="form-group">
+                        <label>Select Session</label>
+                        <select id="edit-session-id"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>New Session Name</label>
+                        <input type="text" id="edit-session-new-name">
+                    </div>
+                    <button onclick="updateSessionName()">
+                        <i data-lucide="check"></i>
+                        Update Session
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Delete Section -->
+        <section id="delete-section" class="section">
+            <h2 class="section-title">
+                <i data-lucide="trash"></i>
+                Delete Entries
+            </h2>
+            
+            <div class="card">
+                <div id="delete-status"></div>
+                
+                <div class="form-group">
+                    <label>What would you like to delete?</label>
+                    <select id="delete-type" onchange="handleDeleteTypeChange()">
+                        <option value="">Select an option...</option>
+                        <option value="exercise">Single Exercise</option>
+                        <option value="session">Entire Session</option>
+                    </select>
+                </div>
+                
+                <div id="delete-exercise-form" style="display:none;">
+                    <div class="form-group">
+                        <label>Select Exercise to Delete</label>
+                        <select id="delete-exercise-id"></select>
+                    </div>
+                    <button class="danger" onclick="deleteExercise()">
+                        <i data-lucide="trash-2"></i>
+                        Delete Exercise
+                    </button>
+                </div>
+                
+                <div id="delete-session-form" style="display:none;">
+                    <div class="form-group">
+                        <label>Select Session to Delete</label>
+                        <select id="delete-session-id"></select>
+                    </div>
+                    <button class="danger" onclick="deleteSession()">
+                        <i data-lucide="trash-2"></i>
+                        Delete Session
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Manage Sessions Section -->
+        <section id="sessions-section" class="section">
+            <h2 class="section-title">
+                <i data-lucide="folder"></i>
+                Manage Sessions
+            </h2>
+            
+            <div class="card">
+                <div id="sessions-status"></div>
+                
+                <button class="secondary" onclick="cleanupEmptySessions()" style="margin-bottom: 1rem;">
+                    <i data-lucide="trash"></i>
+                    Clean Up Empty Sessions
+                </button>
+                
+                <div id="sessions-content"></div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000';
+        let currentSessionId = null;
+        
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateThemeIcon(savedTheme);
+        }
+        
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        }
+        
+        function updateThemeIcon(theme) {
+            const icon = document.getElementById('theme-icon');
+            icon.setAttribute('data-lucide', theme === 'light' ? 'sun' : 'moon');
+            lucide.createIcons();
+        }
+        
+        function showStatus(elementId, message, type = 'info') {
+            const statusDiv = document.getElementById(elementId);
+            const iconMap = {
+                success: 'check-circle',
+                error: 'alert-circle',
+                info: 'info'
+            };
+            
+            statusDiv.innerHTML = `
+                <div class="status ${type}">
+                    <i data-lucide="${iconMap[type]}"></i>
+                    <div>${message}</div>
+                </div>
+            `;
+            lucide.createIcons();
+            
+            setTimeout(() => {
+                statusDiv.innerHTML = '';
+            }, 5000);
+        }
+        
+        async function checkCurrentSession() {
+            try {
+                const response = await fetch(`${API_URL}/current-session`);
+                const data = await response.json();
+                
+                currentSessionId = data.session_id;
+                
+                if (currentSessionId) {
+                    document.getElementById('session-info').style.display = 'flex';
+                    document.getElementById('current-session-name').textContent = data.session_name;
+                } else {
+                    document.getElementById('session-info').style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Error checking current session:', error);
+            }
+        }
+        
+        function handleSessionChange() {
+            const select = document.getElementById('log-session-select');
+            const newSessionForm = document.getElementById('new-session-form');
+            newSessionForm.style.display = select.value === 'new' ? 'block' : 'none';
+        }
+        
+        async function logExercise() {
+            const sessionSelect = document.getElementById('log-session-select').value;
+            const newSessionName = document.getElementById('new-session-name').value.trim();
+            const exerciseName = document.getElementById('exercise-name').value.trim();
+            const reps = parseInt(document.getElementById('exercise-reps').value);
+            const weight = parseFloat(document.getElementById('exercise-weight').value);
+            
+            if (!exerciseName || !reps || !weight) {
+                showStatus('log-status', 'Please fill in all fields', 'error');
+                return;
+            }
+            
+            try {
+                let sessionId = currentSessionId;
+                
+                if (sessionSelect === 'new') {
+                    if (!newSessionName) {
+                        showStatus('log-status', 'Please enter a session name', 'error');
+                        return;
+                    }
+                    
+                    const sessionResponse = await fetch(`${API_URL}/sessions`, {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({session_name: newSessionName})
+                    });
+                    
+                    const sessionData = await sessionResponse.json();
+                    sessionId = sessionData.session_id;
+                    currentSessionId = sessionId;
+                }
+                
+                const response = await fetch(`${API_URL}/log`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        exercise_name: exerciseName,
+                        reps: reps,
+                        weight: weight,
+                        session_id: sessionId
+                    })
+                });
+                
+                if (response.ok) {
+                    showStatus('log-status', 'Exercise logged successfully!', 'success');
+                    document.getElementById('exercise-name').value = '';
+                    document.getElementById('exercise-reps').value = '';
+                    document.getElementById('exercise-weight').value = '';
+                    document.getElementById('new-session-name').value = '';
+                    document.getElementById('log-session-select').value = 'current';
+                    handleSessionChange();
+                    checkCurrentSession();
+                    loadHistory();
+                }
+            } catch (error) {
+                showStatus('log-status', 'Error logging exercise: ' + error.message, 'error');
+            }
+        }
+        
+        async function loadHistory() {
+            try {
+                const response = await fetch(`${API_URL}/history`);
+                const data = await response.json();
+                const workouts = data.workout_history;
+                
+                if (workouts.length === 0) {
+                    document.getElementById('history-content').innerHTML = `
+                        <div class="empty-state">
+                            <i data-lucide="clipboard"></i>
+                            <div class="empty-state-title">No Workouts Yet</div>
+                            <div class="empty-state-text">Start logging your exercises to see them here</div>
+                        </div>
+                    `;
+                    lucide.createIcons();
+                    return;
+                }
+                
+                const sessionMap = {};
+                workouts.forEach(w => {
+                    if (!sessionMap[w.session]) {
+                        sessionMap[w.session] = {
+                            name: w.session,
+                            date: w.date,
+                            exercises: []
+                        };
+                    }
+                    sessionMap[w.session].exercises.push(w);
+                });
+                
+                let html = '';
+                Object.values(sessionMap).forEach(session => {
+                    html += `
+                        <div class="session-block">
+                            <div class="session-header">
+                                <div>
+                                    <div class="session-title">${session.name}</div>
+                                    <div class="session-date">${session.date}</div>
+                                </div>
+                                <div class="session-badge">${session.exercises.length} exercises</div>
+                            </div>
+                    `;
+                    
+                    session.exercises.forEach(ex => {
+                        html += `
+                            <div class="exercise-row">
+                                <div class="exercise-info">
+                                    <div class="exercise-name">${ex.exercise}</div>
+                                    <div class="exercise-details">ID: ${ex.id}</div>
+                                </div>
+                                <div class="exercise-stats">
+                                    <div class="stat">
+                                        <div class="stat-value">${ex.reps}</div>
+                                        <div class="stat-label">Reps</div>
+                                    </div>
+                                    <div class="stat">
+                                        <div class="stat-value">${ex.weight}</div>
+                                        <div class="stat-label">Weight</div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    html += '</div>';
+                });
+                
+                document.getElementById('history-content').innerHTML = html;
+                lucide.createIcons();
+            } catch (error) {
+                showStatus('history-status', 'Error loading history: ' + error.message, 'error');
+            }
+        }
+        
+        async function loadEditData() {
+            try {
+                const response = await fetch(`${API_URL}/history`);
+                const data = await response.json();
+                const workouts = data.workout_history;
+                
+                const exerciseSelects = [
+                    document.getElementById('edit-exercise-id'),
+                    document.getElementById('edit-exercise-name-id')
+                ];
+                
+                exerciseSelects.forEach(select => {
+                    select.innerHTML = '<option value="">Select an exercise...</option>';
+                    workouts.forEach(w => {
+                        select.innerHTML += `<option value="${w.id}">${w.exercise} (ID: ${w.id}) - ${w.session}</option>`;
+                    });
+                });
+                
+                const sessionsResponse = await fetch(`${API_URL}/sessions`);
+                const sessionsData = await sessionsResponse.json();
+                const sessionSelect = document.getElementById('edit-session-id');
+                sessionSelect.innerHTML = '<option value="">Select a session...</option>';
+                sessionsData.sessions.forEach(s => {
+                    sessionSelect.innerHTML += `<option value="${s.id}">${s.name} (ID: ${s.id}) - ${s.date}</option>`;
+                });
+            } catch (error) {
+                console.error('Error loading edit data:', error);
+            }
+        }
+        
+        function handleEditTypeChange() {
+            const type = document.getElementById('edit-type').value;
+            document.getElementById('edit-exercise-data-form').style.display = type === 'exercise-data' ? 'block' : 'none';
+            document.getElementById('edit-exercise-name-form').style.display = type === 'exercise-name' ? 'block' : 'none';
+            document.getElementById('edit-session-name-form').style.display = type === 'session-name' ? 'block' : 'none';
+        }
+        
+        async function updateExerciseData() {
+            const id = document.getElementById('edit-exercise-id').value;
+            const reps = parseInt(document.getElementById('edit-reps').value);
+            const weight = parseFloat(document.getElementById('edit-weight').value);
+            
+            if (!id || !reps || !weight) {
+                showStatus('edit-status', 'Please fill in all fields', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/exercises/${id}`, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({reps, weight})
+                });
+                
+                if (response.ok) {
+                    showStatus('edit-status', 'Exercise updated successfully!', 'success');
+                    document.getElementById('edit-reps').value = '';
+                    document.getElementById('edit-weight').value = '';
+                    loadHistory();
+                }
+            } catch (error) {
+                showStatus('edit-status', 'Error updating exercise: ' + error.message, 'error');
+            }
+        }
+        
+        async function updateExerciseName() {
+            const id = document.getElementById('edit-exercise-name-id').value;
+            const name = document.getElementById('edit-exercise-new-name').value.trim();
+            
+            if (!id || !name) {
+                showStatus('edit-status', 'Please fill in all fields', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/exercises/${id}/name`, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({exercise_name: name})
+                });
+                
+                if (response.ok) {
+                    showStatus('edit-status', 'Exercise name updated successfully!', 'success');
+                    document.getElementById('edit-exercise-new-name').value = '';
+                    loadEditData();
+                    loadHistory();
+                }
+            } catch (error) {
+                showStatus('edit-status', 'Error updating name: ' + error.message, 'error');
+            }
+        }
+        
+        async function updateSessionName() {
+            const id = document.getElementById('edit-session-id').value;
+            const name = document.getElementById('edit-session-new-name').value.trim();
+            
+            if (!id || !name) {
+                showStatus('edit-status', 'Please fill in all fields', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/sessions/${id}`, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({session_name: name})
+                });
+                
+                if (response.ok) {
+                    showStatus('edit-status', 'Session name updated successfully!', 'success');
+                    document.getElementById('edit-session-new-name').value = '';
+                    loadEditData();
+                    checkCurrentSession();
+                    loadHistory();
+                }
+            } catch (error) {
+                showStatus('edit-status', 'Error updating session: ' + error.message, 'error');
+            }
+        }
+        
+        async function loadDeleteData() {
+            try {
+                const response = await fetch(`${API_URL}/history`);
+                const data = await response.json();
+                const workouts = data.workout_history;
+                
+                const exerciseSelect = document.getElementById('delete-exercise-id');
+                exerciseSelect.innerHTML = '<option value="">Select an exercise...</option>';
+                workouts.forEach(w => {
+                    exerciseSelect.innerHTML += `<option value="${w.id}">${w.exercise} (ID: ${w.id}) - ${w.session}</option>`;
+                });
+                
+                const sessionsResponse = await fetch(`${API_URL}/sessions`);
+                const sessionsData = await sessionsResponse.json();
+                const sessionSelect = document.getElementById('delete-session-id');
+                sessionSelect.innerHTML = '<option value="">Select a session...</option>';
+                sessionsData.sessions.forEach(s => {
+                    sessionSelect.innerHTML += `<option value="${s.id}">${s.name} (ID: ${s.id}) - ${s.exercise_count} exercises</option>`;
+                });
+            } catch (error) {
+                console.error('Error loading delete data:', error);
+            }
+        }
+        
+        function handleDeleteTypeChange() {
+            const type = document.getElementById('delete-type').value;
+            document.getElementById('delete-exercise-form').style.display = type === 'exercise' ? 'block' : 'none';
+            document.getElementById('delete-session-form').style.display = type === 'session' ? 'block' : 'none';
+        }
+        
+        async function deleteExercise() {
+            const id = document.getElementById('delete-exercise-id').value;
+            
+            if (!id) {
+                showStatus('delete-status', 'Please select an exercise', 'error');
+                return;
+            }
+            
+            if (!confirm('Are you sure you want to delete this exercise?')) return;
+            
+            try {
+                const response = await fetch(`${API_URL}/exercises/${id}`, {method: 'DELETE'});
+                
+                if (response.ok) {
+                    showStatus('delete-status', 'Exercise deleted successfully!', 'success');
+                    loadDeleteData();
+                    loadHistory();
+                }
+            } catch (error) {
+                showStatus('delete-status', 'Error deleting exercise: ' + error.message, 'error');
+            }
+        }
+        
+        async function deleteSession() {
+            const id = document.getElementById('delete-session-id').value;
+            
+            if (!id) {
+                showStatus('delete-status', 'Please select a session', 'error');
+                return;
+            }
+            
+            if (!confirm('Are you sure you want to delete this entire session and all its exercises?')) return;
+            
+            try {
+                const response = await fetch(`${API_URL}/sessions/${id}`, {method: 'DELETE'});
+                
+                if (response.ok) {
+                    showStatus('delete-status', 'Session deleted successfully!', 'success');
+                    loadDeleteData();
+                    checkCurrentSession();
+                    loadHistory();
+                }
+            } catch (error) {
+                showStatus('delete-status', 'Error deleting session: ' + error.message, 'error');
+            }
+        }
+        
+        async function loadSessions() {
+            try {
+                const response = await fetch(`${API_URL}/sessions`);
+                const data = await response.json();
+                const sessions = data.sessions;
+                
+                if (sessions.length === 0) {
+                    document.getElementById('sessions-content').innerHTML = `
+                        <div class="empty-state">
+                            <i data-lucide="folder"></i>
+                            <div class="empty-state-title">No Sessions Found</div>
+                            <div class="empty-state-text">Create a session by logging your first exercise</div>
+                        </div>
+                    `;
+                    lucide.createIcons();
+                    return;
+                }
+                
+                let html = '';
+                sessions.forEach(session => {
+                    html += `
+                        <div class="session-item">
+                            <div class="session-item-info">
+                                <div class="session-item-name">${session.name}</div>
+                                <div class="session-item-meta">ID: ${session.id} | ${session.date} | ${session.exercise_count} exercises</div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                document.getElementById('sessions-content').innerHTML = html;
+                lucide.createIcons();
+            } catch (error) {
+                showStatus('sessions-status', 'Error loading sessions: ' + error.message, 'error');
+            }
+        }
+        
+        async function cleanupEmptySessions() {
+            if (!confirm('This will delete all sessions with no exercises. Continue?')) return;
+            
+            try {
+                const response = await fetch(`${API_URL}/cleanup`, {method: 'POST'});
+                const data = await response.json();
+                
+                showStatus('sessions-status', data.message, 'success');
+                loadSessions();
+            } catch (error) {
+                showStatus('sessions-status', 'Error cleaning up: ' + error.message, 'error');
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            checkCurrentSession();
+            loadHistory();
+            loadEditData();
+            loadDeleteData();
+            loadSessions();
+            lucide.createIcons();
+        });
+    </script>
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+</body>
+</html>
